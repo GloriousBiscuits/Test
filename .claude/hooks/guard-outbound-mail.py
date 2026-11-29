@@ -4,6 +4,7 @@
 - outlook_send_mail is allowed only when every to/cc/bcc address is Brian.
 - Tools that send or forward to arbitrary recipients are blocked outright.
 - Drafts are allowed, without Bcc. They sit in Outlook Drafts until Brian sends them himself.
+- update_draft may not write a body, so Brian's signature in a draft is never replaced.
 
 Exit code 2 blocks the tool call and shows stderr to the model.
 """
@@ -40,6 +41,12 @@ args = event.get("tool_input") or {}
 
 if action in BLOCKED:
     block(BLOCKED[action])
+
+if action == "outlook_update_draft" and ("body" in args or "bodyType" in args):
+    block(
+        "Writing a draft's body is blocked: it replaces Brian's signature. "
+        "Set only to, cc and subject, and give Brian the reply text to paste above his signature."
+    )
 
 if action in ("outlook_update_draft", "outlook_create_draft") and args.get("bcc"):
     block("Bcc on drafts is blocked. Put recipients on To or Cc where Brian can see them.")

@@ -144,6 +144,13 @@ aside.rail { display: none; }
 .was { font-size: 0.75rem; color: var(--muted); }
 .editor-lite { display: grid; gap: 8px; }
 @media (prefers-reduced-motion: no-preference) { .item { transition: border-color 120ms ease, box-shadow 120ms ease; } }
+
+  .reply { margin-top: 8px; }
+  .reply summary { cursor: pointer; font-size: 13px; color: var(--accent, inherit); }
+  .reply-text { white-space: pre-wrap; font-size: 14px; line-height: 1.45; margin: 8px 0; padding: 10px 12px; border: 1px solid var(--line, rgba(127,127,127,.3)); border-radius: 8px; user-select: text; -webkit-user-select: text; }
+  .reply-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .btn-copy { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line, rgba(127,127,127,.4)); background: transparent; color: inherit; cursor: pointer; min-height: 36px; }
+  .copy-note { font-size: 13px; opacity: .8; }
 </style>
 
 <div class="wrap" id="wrap">
@@ -335,11 +342,35 @@ aside.rail { display: none; }
     ) : null;
     const email = safeUrl(it.email_url), draft = safeUrl(it.draft_url);
     const links = (email || draft) ? h("div", { class: "links" }, email ? h("a", { href: email, target: "_blank", rel: "noopener", text: "Open email" }) : null, draft ? h("a", { href: draft, target: "_blank", rel: "noopener", text: "Open draft reply" }) : null) : null;
+    const reply = replyBox(it);
     const box = h("input", { type: "checkbox", id: "sel-" + id, "aria-label": "Select " + (str(it.title) || "item"), checked: sel, disabled: !canSel });
     box.addEventListener("change", e => { if (e.target.checked) S.selected.add(id); else S.selected.delete(id); render(); });
     return h("article", { class: "item" + (sel ? " selected" : "") + (ghost ? " ghost" : "") },
       h("div", { class: "check" }, box),
-      h("div", { class: "body" }, eyebrow, titleEl, str(it.summary) ? h("p", { class: "summary", text: str(it.summary) }) : null, fields, links, statusLine(item))
+      h("div", { class: "body" }, eyebrow, titleEl, str(it.summary) ? h("p", { class: "summary", text: str(it.summary) }) : null, fields, links, reply, statusLine(item))
+    );
+  }
+  function replyBox(it) {
+    const text = str(it.draft_text).trim();
+    if (!text) return null;
+    const note = h("span", { class: "copy-note", role: "status" });
+    const btn = h("button", { type: "button", class: "btn-copy", text: "Copy reply" });
+    btn.addEventListener("click", async () => {
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+      if (!ok) {
+        try {
+          const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", "");
+          ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+          ok = document.execCommand("copy"); ta.remove();
+        } catch (e) {}
+      }
+      note.textContent = ok ? "Copied. Paste it above your signature." : "Couldn't copy. Select the text below instead.";
+    });
+    return h("details", { class: "reply" },
+      h("summary", { text: "Reply text" }),
+      h("div", { class: "reply-text", text: text }),
+      h("div", { class: "reply-actions" }, btn, note)
     );
   }
   function signalLabel(item) {
