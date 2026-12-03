@@ -3,7 +3,8 @@
     "allow": [
       "mcp__Microsoft_365__outlook_create_reply_draft",
       "mcp__Microsoft_365__outlook_create_reply_all_draft",
-      "mcp__Microsoft_365__outlook_update_draft"
+      "mcp__Microsoft_365__outlook_update_draft",
+      "mcp__Microsoft_365__outlook_send_mail"
     ]
   },
   "hooks": {
