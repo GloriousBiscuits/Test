@@ -46,6 +46,16 @@ Fields you set on new tasks:
 
 Page body: one line on what was promised and to whom, the date, the Outlook web link to the email, and the draft link if there is one.
 
+### Reading open tasks
+
+Work from what's in Notion right now. Re-read it every run; never reuse a task list from an earlier run, the snapshot or the queue.
+
+- Read open tasks from the saved view in `meta.tasks_view_url` with `notion-query-data-sources` in view mode. It already filters out Done, Archived, Paused and Reminders.
+- If the result is too large to show and gets saved to a file, read that file in full. If it says `has_more`, page through until it doesn't. Don't stop at the first page.
+- Fall back to a SQL query on the data source only if the view can't be read at all. Say so in the digest's "Couldn't read" section, and keep SQL queries to a minimum: they count against Notion's hourly limit.
+- Before you write to a task, fetch the page itself so you're working from its current values.
+- Hygiene mode also needs Paused tasks, which the view hides. Query those separately (see Hygiene mode).
+
 ## The queue
 
 Brian reviews proposals on a private page, the Commitment Queue: https://claude.ai/artifact/13Y1DyVkm1WZfL4RejmgZ5
@@ -282,6 +292,7 @@ Monday's weekly reset, then a cleanup report.
 
 1. Read `meta/agent` and `items`. If the daily run hasn't finished today (`last_run` is before today), wait and check again; don't run both at once.
 2. Run the Due-date review over every open task led by Brian that's overdue or due this week, with no cap (stop at 40, most overdue first). Same skip rules, except ignore the "dismissed in the last 3 business days" rule for anything more than 10 business days late. The stale priority drop applies here too, and this is where most drops will come from.
+   - Include Paused tasks led by Brian here. The saved view hides them, so query them separately. Brian wants to see them once a week, so this reset is the only place they come up; the daily run leaves them alone. Never archive, delete or un-pause one.
 3. Then query all open tasks in the Tasks Table and report. Don't change anything else.
 
 - **Stale:** In progress with no edit in 30+ days, or Waiting with no edit in 14+ days
