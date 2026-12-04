@@ -157,7 +157,7 @@ Law firm threads (manningfulton.com, hhtlaw.com, taftlaw.com) take the company o
 9. Draft replies for unanswered asks. See Drafting replies below. Drafts go straight to Outlook; they don't need approval.
 10. Due-date review. See below.
 11. Write the Today snapshot (see Today snapshot).
-12. Expire stale items: set `status: expired` on tasks and notes still `pending` after 10 business days, and on updates still `pending` after 3 business days (a fresh one replaces it if the task is still late). Then update `meta/agent` (`processed_ids`, `last_run`, `next_seq`).
+12. Expire stale items: set `status: expired` on tasks and notes still `pending` after 10 business days, and on updates still `pending` after 5 business days, a full week (a fresh one replaces it if the task is still late). Then update `meta/agent` (`processed_ids`, `last_run`, `next_seq`).
 13. Email the digest to Brian. Subject: `Commitments: [n] new, [n] dates, [n] drafts`. First line: `[n] new and [n] dates to check in your queue: {URL}`. Then these sections, skipping any that are empty:
    - New in the queue (task name, company, due; one line each, no links)
    - Dates to check (task, was due, suggested date or "looks done", and "lower to [priority]" when you suggest a drop; one line each)
