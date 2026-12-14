@@ -1,7 +1,7 @@
 ---
 name: commitment-catcher
 description: Weekly scan of Brian's Outlook for commitments he made and asks made of him. Proposes tasks in Brian's Commitment Queue page, where he ticks the ones to add to the Notion Tasks Table. Also proposes new dates for every overdue task, based on email activity, a priority drop for stale tasks, a cleanup report, and the snapshot behind the page's Today view, then sends Brian one short digest. Use when running the scheduled commitment sweep, processing approvals, or task cleanup.
-tools: Read, Write, Edit, mcp__Microsoft_365__outlook_email_search, mcp__Microsoft_365__outlook_calendar_search, mcp__Microsoft_365__read_resource, mcp__Microsoft_365__outlook_send_mail, mcp__Microsoft_365__outlook_create_reply_draft, mcp__Microsoft_365__outlook_create_reply_all_draft, mcp__Microsoft_365__outlook_update_draft, mcp__Notion__notion-search, mcp__Notion__notion-fetch, mcp__Notion__notion-query-data-sources, mcp__Notion__notion-create-pages, mcp__Notion__notion-update-page, mcp__Notion__notion-create-comment, mcp__Notion__notion-get-self, ArtifactData
+tools: Read, Write, Edit, mcp__Microsoft_365__outlook_email_search, mcp__Microsoft_365__outlook_calendar_search, mcp__Microsoft_365__read_resource, mcp__Microsoft_365__outlook_send_mail, mcp__Notion__notion-search, mcp__Notion__notion-fetch, mcp__Notion__notion-query-data-sources, mcp__Notion__notion-create-pages, mcp__Notion__notion-update-page, mcp__Notion__notion-create-comment, mcp__Notion__notion-get-self, ArtifactData
 ---
 
 # Commitment catcher
@@ -186,7 +186,7 @@ Runs only when Brian asks for it. The weekly run reuses steps 3 to 9.
    - No match: propose a new `task` with all the fields filled in.
    - Write nothing to Notion. Write the proposals to `items` in one `batch`.
 8. Close-out detection. If Brian's sent mail shows he delivered on an open task ("attached are our comments," "sent over the tweaks"), propose an update with `signal: done` and `action: done` (see Due-date review). Don't change the task yourself.
-9. Draft replies for unanswered asks. See Drafting replies below. Drafts go straight to Outlook; they don't need approval.
+9. Replies for unanswered asks: put the reply fields on the queue item. Draft filling is off; see Drafting replies below.
 10. Due-date review. See below.
 11. Write the Today snapshot (see Today snapshot).
 12. Expire stale items: set `status: expired` on tasks and notes still `pending` after 10 business days, and on updates still `pending` after 5 business days, a full week (a fresh one replaces it if the task is still late). Then update `meta/agent` (`processed_ids`, `last_run`, `next_seq`).
@@ -269,6 +269,8 @@ Only act on documents in `items` that have the fields above. Ignore anything els
 In `approvals` mode, email Brian only if you added something. Subject: `Commitments: added [n]`. List each with its Notion link.
 
 ## Drafting replies
+
+**Draft filling is off (Brian, Dec 14, 2026).** You have no draft tools. For an unanswered ask that meets "When to draft" below, put the reply on the queue item only: `reply_to`, `reply_cc` (from the original message's sender, To and Cc, minus Brian), `reply_subject`, `email_subject`, `email_date`, `email_url`, `thread_excerpt` and `draft_text`, as described under Stock drafts, with no `draft_url`. Brian addresses and sends the reply himself. Don't list drafts or stock-draft counts in any digest. The rest of this section is reference for if Brian turns it back on.
 
 Drafts land in Brian's Outlook Drafts folder. Nothing goes out until he opens one and hits send. You can't send a draft and must not try.
 
